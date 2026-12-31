@@ -61,7 +61,8 @@ app.get('/', async (c) => {
 app.get('/collections/:slug', async (c) => {
   const slug = c.req.param('slug');
   const cat = slug === 'new' ? null : await getCategory(c.env.DB, slug);
-  if (slug !== 'new' && !cat) return c.notFound();
+  const MOVED: Record<string, string> = { pola: 'bangles', puja: 'idol-figures', idols: 'idol-figures', bracelets: 'silver-jewellery' };
+  if (slug !== 'new' && !cat) return MOVED[slug] ? c.redirect(`/collections/${MOVED[slug]}`, 301) : c.notFound();
   const lang = c.get('lang');
   const q = c.req.query();
   const f: Filters = {

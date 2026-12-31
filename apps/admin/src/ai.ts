@@ -20,14 +20,23 @@ Look at the photo and reply with ONLY a JSON object, no other text:
  "tags": ["4 to 8 lowercase tags: type, motif, occasion, e.g. bridal, floral, everyday, gift, durga-puja"],
  "description": "two sentences for a shopper: what it is, the motif or work, when to wear or use it. Do not invent weight or price."}`;
 
-const HINTS: Record<string, string> = { pola: 'red/white bangles with silver work', puja: 'puja utensils, kalash, plates, sets', idols: 'deity figures' };
+const HINTS: Record<string, string> = {
+  bangles: 'pola, shankha and other bangles, incl. red pola with silver work',
+  'silver-jewellery': 'other silver jewellery: bracelets, anklets, toe rings, pendants',
+  'idol-figures': 'silver deity figures and puja silver: idols, kalash, puja sets, utensils',
+  'heritage-jewellery': 'traditional jewellery sets',
+};
 
 function guessCategory(text: string) {
   const t = text.toLowerCase();
-  if (/\b(pola|bangle|bangles|kada|shakha|shankha|churi)\b/.test(t)) return 'pola';
-  if (/\b(ganesh|ganesha|lakshmi|laxmi|krishna|durga|idol|deity|statue|murti)\b/.test(t)) return 'idols';
-  if (/\b(kalash|puja|pooja|shiva|lingam|trishul|plate|thali|diya|lamp|bowl|utensil)\b/.test(t)) return 'puja';
-  if (/\b(bracelet|chain|wrist)\b/.test(t)) return 'bracelets';
+  if (/\b(pola|bangle|bangles|kada|shakha|shankha|churi)\b/.test(t)) return 'bangles';
+  if (/\b(ganesh|ganesha|lakshmi|laxmi|krishna|durga|idol|deity|statue|murti|kalash|puja|pooja|shiva|lingam|trishul|thali|diya|utensil)\b/.test(t)) return 'idol-figures';
+  if (/\b(mangalsutra)\b/.test(t)) return 'mangalsutra';
+  if (/\b(necklace|haar|choker)\b/.test(t)) return 'necklaces';
+  if (/\b(earring|earrings|jhumka|studs?)\b/.test(t)) return 'earrings';
+  if (/\b(ring|rings)\b/.test(t)) return 'rings';
+  if (/\b(chain)\b/.test(t)) return 'chain';
+  if (/\b(bracelet|anklet|payel|pendant)\b/.test(t)) return 'silver-jewellery';
   return 'other';
 }
 
@@ -40,7 +49,7 @@ function parse(raw: string, model: string, cats: { slug: string; name: string }[
   let category = slugs.includes(j.category) ? j.category : guessCategory(raw);
   if (!slugs.includes(category)) category = 'other';
   const tags = Array.isArray(j.tags) ? j.tags.map((x: unknown) => String(x).toLowerCase().trim().replace(/\s+/g, '-')).filter(Boolean).slice(0, 10) : [];
-  const fallbackName: Record<string, string> = { pola: 'Silver-Work Pola', puja: 'Silver Puja Item', idols: 'Silver Idol', bracelets: 'Silver Bracelet', other: 'Silver Piece' };
+  const fallbackName: Record<string, string> = { bangles: 'Silver-Work Pola', 'idol-figures': 'Silver Idol', 'silver-jewellery': 'Silver Jewellery', necklaces: 'Silver Necklace', earrings: 'Silver Earrings', rings: 'Silver Ring', chain: 'Silver Chain', mangalsutra: 'Mangalsutra', 'heritage-jewellery': 'Heritage Jewellery Set', other: 'Silver Piece' };
   const name = String(j.name || fallbackName[category] || 'Silver Piece').replace(/["']/g, '').trim().slice(0, 80);
   if (!tags.includes(category)) tags.unshift(category);
   return { name, name_bn: null, category, tags, description: desc, raw: raw.slice(0, 2000), model };

@@ -21,7 +21,7 @@ export function Home({ env, lang, newest, cats }: { env: Env; lang: Lang; newest
             </h1>
             <p class="step__lead">{bn ? 'নিজেদের কারখানায় তৈরি রুপোর কাজের পলা।' : 'Silver-work pola, made in our own workshop.'}</p>
             <div class="step__cta">
-              <a class="btn btn--primary" href="/collections/pola" data-track="ShopClick">{bn ? 'পলা দেখুন' : 'Shop pola'} {Icon.arrow}</a>
+              <a class="btn btn--primary" href="/collections/bangles" data-track="ShopClick">{bn ? 'পলা দেখুন' : 'Shop pola'} {Icon.arrow}</a>
               <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener" data-track="Contact">{Icon.whatsapp} {bn ? 'হোয়াটসঅ্যাপে অর্ডার' : 'Order on WhatsApp'}</a>
             </div>
           </div>
@@ -65,7 +65,7 @@ export function Home({ env, lang, newest, cats }: { env: Env; lang: Lang; newest
             </div>
             <p class="step__lead mode-day">{bn ? 'অফিস, কলেজ আর রোজের জন্য হালকা পলা।' : 'Light pola for office, college and every day.'}</p>
             <p class="step__lead mode-night">{bn ? 'বিয়ে, দুর্গাপুজো আর পয়লা বৈশাখের জন্য চওড়া, জোড়া সারির পলা।' : 'Broad, double-row pola for weddings, Durga Puja and Poila Baishakh.'}</p>
-            <a class="btn btn--primary" href="/collections/pola">{bn ? 'পলা দেখুন' : 'Shop pola'} {Icon.arrow}</a>
+            <a class="btn btn--primary" href="/collections/bangles">{bn ? 'পলা দেখুন' : 'Shop pola'} {Icon.arrow}</a>
           </div>
 
           <div class="story__ui">
