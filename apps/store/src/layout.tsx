@@ -1,6 +1,6 @@
 import type { Child } from 'hono/jsx';
 import { raw } from 'hono/html';
-import { CATEGORIES, Env, Product, imgUrl, isNew, waLink } from './lib';
+import { Env, NavCat, Product, imgUrl, isNew, waLink } from './lib';
 import { Lang, t } from './i18n';
 
 export const Icon = {
@@ -22,7 +22,7 @@ export const Icon = {
 
 type LayoutProps = {
   env: Env; lang: Lang; title: string; description?: string; path: string; image?: string;
-  page?: string; children: Child; jsonLd?: object | object[]; noindex?: boolean; scripts?: string[];
+  page?: string; children: Child; jsonLd?: object | object[]; noindex?: boolean; scripts?: string[]; nav?: NavCat[];
 };
 
 export function Layout(p: LayoutProps) {
@@ -56,19 +56,19 @@ export function Layout(p: LayoutProps) {
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
           <link rel="stylesheet" href={fonts} />
-          <link rel="stylesheet" href="/assets/site.css?v=1" />
+          <link rel="stylesheet" href="/assets/site.css?v=2" />
           {p.jsonLd && raw(`<script type="application/ld+json">${JSON.stringify(p.jsonLd).replace(/</g, '\\u003c')}</script>`)}
           {raw(`<script>window.MK=${JSON.stringify(cfg)}</script>`)}
           {env.META_PIXEL_ID && raw(`<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${env.META_PIXEL_ID.replace(/\D/g, '')}');fbq('track','PageView');</script>`)}
         </head>
         <body class={`pg-${p.page || 'page'} lang-${lang}`}>
           <a class="skip" href="#main">Skip to content</a>
-          <Header env={env} lang={lang} page={p.page} />
+          <Header env={env} lang={lang} page={p.page} nav={p.nav || []} />
           <main id="main">{p.children}</main>
-          <Footer env={env} lang={lang} />
+          <Footer env={env} lang={lang} nav={p.nav || []} />
           <a class="wa-fab" href={waLink(env, lang === 'bn' ? 'নমস্কার, আমি মণিকাঞ্চনের গয়না নিয়ে জানতে চাই।' : 'Hello Manikanchan, I would like to know more about your jewellery.')} target="_blank" rel="noopener" data-track="Contact" aria-label={t(lang, 'chatWhatsApp')}>{Icon.whatsapp}<span>{t(lang, 'chatWhatsApp')}</span></a>
           <div class="toast" role="status" aria-live="polite"></div>
-          <script src="/assets/app.js?v=1" defer></script>
+          <script src="/assets/app.js?v=2" defer></script>
           {(p.scripts || []).map((s) => <script src={s} defer></script>)}
         </body>
       </html>
@@ -76,29 +76,53 @@ export function Layout(p: LayoutProps) {
   );
 }
 
-function Header({ env, lang, page }: { env: Env; lang: Lang; page?: string }) {
+function Header({ env, lang, page, nav }: { env: Env; lang: Lang; page?: string; nav: NavCat[] }) {
+  const bn = lang === 'bn';
   return (
     <>
     <header class={`hdr ${page === 'home' ? 'hdr--home' : ''}`}>
       <div class="hdr__in">
         <button class="hdr__menu icon-btn" type="button" aria-label={t(lang, 'menu')} aria-expanded="false" aria-controls="drawer">{Icon.menu}</button>
-        <nav class="hdr__nav" aria-label="Main">
-          <a href="/collections/pola">{t(lang, 'pola')}</a>
-          <a href="/collections/puja">{t(lang, 'puja')}</a>
-          <a href="/collections/idols">{t(lang, 'idols')}</a>
-          <a href="/collections/bracelets">{t(lang, 'bracelets')}</a>
-        </nav>
         <a href="/" class="hdr__logo" aria-label="Manikanchan home">
           <img class="logo-ink" src="/brand/wordmark-ink.svg" alt="Manikanchan Manufacturing Jewellers" width="200" height="53" />
           <img class="logo-gold" src="/brand/wordmark-gold.svg" alt="" width="200" height="53" aria-hidden="true" />
         </a>
         <div class="hdr__right">
-          <a class="hdr__link hide-sm" href="/collections/new">{t(lang, 'newIn')}</a>
-          <a class="hdr__link hide-sm" href="/visit">{t(lang, 'visit')}</a>
           <a class="hdr__lang" href={`/lang/${lang === 'bn' ? 'en' : 'bn'}`} hreflang={lang === 'bn' ? 'en' : 'bn'} rel="nofollow">{t(lang, 'language')}</a>
           <a class="hdr__cart icon-btn" href={waLink(env, 'Hello Manikanchan!')} target="_blank" rel="noopener" data-track="Contact" aria-label={t(lang, 'chatWhatsApp')}>{Icon.whatsapp}</a>
         </div>
       </div>
+      <nav class="mnav" aria-label={bn ? 'বিভাগ' : 'Categories'}>
+        <ul class="mnav__list" style={`--items:${nav.length + 2}`}>
+          <li class="mnav__item"><a class="mnav__link" href="/collections/new">{t(lang, 'newIn')}</a></li>
+          {nav.map((ct) => (
+            <li class="mnav__item has-mega">
+              <a class="mnav__link" href={`/collections/${ct.slug}`} aria-haspopup="true">{bn ? ct.bn : ct.en}</a>
+              <div class="mega">
+                <div class="mega__in">
+                  <div class="mega__col mega__col--styles">
+                    <p class="mega__h">{bn ? 'ধরন অনুযায়ী' : 'Shop styles'}</p>
+                    <ul class={`mega__links ${ct.styles.length > 5 ? 'mega__links--2' : ''}`}>{ct.styles.map((l) => <li><a href={l.href}>{bn ? l.bn : l.en}</a></li>)}</ul>
+                  </div>
+                  <div class="mega__col">
+                    <p class="mega__h">{bn ? 'বাছাই' : 'Curations'}</p>
+                    <ul class="mega__links">{ct.curations.map((l) => <li><a href={l.href}>{bn ? l.bn : l.en}</a></li>)}</ul>
+                  </div>
+                  <div class="mega__tiles">
+                    {ct.tiles.map((tl) => (
+                      <a class="mega__tile" href={tl.href}>
+                        <span class="mega__img"><img src={tl.img} alt="" loading="lazy" decoding="async" width="400" height="400" /></span>
+                        <span class="mega__cap">{bn ? tl.caption_bn : tl.caption}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))}
+          <li class="mnav__item"><a class="mnav__link" href="/visit">{t(lang, 'visit')}</a></li>
+        </ul>
+      </nav>
     </header>
       <div class="drawer" id="drawer" hidden>
         <div class="drawer__panel" role="dialog" aria-modal="true" aria-label={t(lang, 'menu')}>
@@ -106,7 +130,17 @@ function Header({ env, lang, page }: { env: Env; lang: Lang; page?: string }) {
           <img src="/brand/logo-ink.svg" alt="" width="120" height="116" class="drawer__mark" />
           <nav aria-label="Mobile">
             <a href="/collections/new">{t(lang, 'newIn')}</a>
-            {Object.entries(CATEGORIES).map(([k, c]) => <a href={`/collections/${k}`}>{lang === 'bn' ? c.bn : c.en}</a>)}
+            {nav.map((ct) => (
+              <details class="dnav">
+                <summary>{bn ? ct.bn : ct.en}</summary>
+                <div class="dnav__body">
+                  <p class="dnav__h">{bn ? 'ধরন' : 'Styles'}</p>
+                  <div class="dnav__chips">{ct.styles.map((l) => <a href={l.href}>{bn ? l.bn : l.en}</a>)}</div>
+                  <p class="dnav__h">{bn ? 'বাছাই' : 'Curations'}</p>
+                  <div class="dnav__chips">{ct.curations.slice(1).map((l) => <a href={l.href}>{bn ? l.bn : l.en}</a>)}</div>
+                </div>
+              </details>
+            ))}
             <a href="/visit">{t(lang, 'visit')}</a>
           </nav>
           <a class="btn btn--wa" href={waLink(env, 'Hello Manikanchan!')} target="_blank" rel="noopener" data-track="Contact">{Icon.whatsapp} {t(lang, 'chatWhatsApp')}</a>
@@ -116,7 +150,7 @@ function Header({ env, lang, page }: { env: Env; lang: Lang; page?: string }) {
   );
 }
 
-function Footer({ env, lang }: { env: Env; lang: Lang }) {
+function Footer({ env, lang, nav }: { env: Env; lang: Lang; nav: NavCat[] }) {
   const phone = env.WHATSAPP_NUMBER.replace(/^91/, '');
   return (
     <footer class="ftr">
@@ -134,7 +168,7 @@ function Footer({ env, lang }: { env: Env; lang: Lang }) {
           <h3>{t(lang, 'shop')}</h3>
           <ul>
             <li><a href="/collections/new">{t(lang, 'newIn')}</a></li>
-            {Object.entries(CATEGORIES).map(([k, c]) => <li><a href={`/collections/${k}`}>{lang === 'bn' ? c.bn : c.en}</a></li>)}
+            {nav.map((ct) => <li><a href={`/collections/${ct.slug}`}>{lang === 'bn' ? ct.bn : ct.en}</a></li>)}
           </ul>
         </div>
         <div>

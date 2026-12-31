@@ -6,7 +6,7 @@ export const img = (key: string | null | undefined) => (!key ? '/logo-ink.svg' :
 export const date = (ts: number) => new Date(ts * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 
 const NAV = [
-  ['/', 'Home'], ['/scan', 'Scan'], ['/products', 'Products'], ['/orders', 'Orders'], ['/customers', 'Customers'], ['/settings', 'Settings'],
+  ['/', 'Home'], ['/scan', 'Scan'], ['/products', 'Products'], ['/categories', 'Categories'], ['/orders', 'Orders'], ['/customers', 'Customers'], ['/settings', 'Settings'],
 ];
 
 export function Page({ title, path, children, flash }: { title: string; path: string; children: Child; flash?: string }) {
@@ -69,4 +69,10 @@ export function LoginPage({ error }: { error?: string }) {
 export const STATUS_LABEL: Record<string, string> = {
   pending: 'Pending', paid: 'Paid', cod_confirmed: 'COD confirmed', packed: 'Packed', shipped: 'Shipped', delivered: 'Delivered', cancelled: 'Cancelled',
 };
-export const CATS: Record<string, string> = { pola: 'Silver-Work Pola', puja: 'Puja Silver', idols: 'Silver Idols', bracelets: 'Bracelets', other: 'Other' };
+export type Cat = { slug: string; name: string; name_bn: string | null; blurb: string | null; blurb_bn: string | null; image: string | null; sort: number };
+/** Categories live in the database (admin → Categories). 'other' is a hidden bucket that never shows in the store menu. */
+export async function getCats(db: D1Database) {
+  const { results } = await db.prepare('SELECT * FROM categories ORDER BY sort, name').all<Cat>();
+  return results;
+}
+export const catName = (cats: Cat[], slug: string) => cats.find((c) => c.slug === slug)?.name || (slug === 'other' ? 'Other (hidden)' : slug);

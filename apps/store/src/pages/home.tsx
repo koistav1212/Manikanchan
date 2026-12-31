@@ -1,15 +1,8 @@
-import { CATEGORIES, Env, Product, waLink } from '../lib';
+import { Env, NavCat, Product, waLink } from '../lib';
 import { Lang, t } from '../i18n';
 import { Icon, ProductCard, Trust } from '../layout';
 
-const CAT_IMG: Record<string, string> = {
-  pola: '/img/seed/pola-7.jpg',
-  puja: '/img/seed/puja-4.jpg',
-  idols: '/img/seed/puja-2.jpg',
-  bracelets: '/img/seed/bracelet-13.jpg',
-};
-
-export function Home({ env, lang, newest, catImages }: { env: Env; lang: Lang; newest: Product[]; catImages: Record<string, string> }) {
+export function Home({ env, lang, newest, cats }: { env: Env; lang: Lang; newest: Product[]; cats: NavCat[] }) {
   const bn = lang === 'bn';
   const wa = waLink(env, bn ? 'নমস্কার, আমি রুপোর পলা দেখতে চাই।' : 'Hello Manikanchan, I would like to see your silver-work pola.');
   return (
@@ -37,14 +30,14 @@ export function Home({ env, lang, newest, catImages }: { env: Env; lang: Lang; n
             <p class="eyebrow">01 — {bn ? 'আমাদের কাজ' : 'What we make'}</p>
             <h2 class="step__title">{bn ? <>আলিপুরদুয়ারে<br />হাতে তৈরি</> : <>Made by hand<br />in Alipurduar</>}</h2>
             <div class="acc" role="list">
-              {Object.entries(CATEGORIES).map(([k, c], i) => (
+              {cats.slice(0, 5).map((c, i) => (
                 <div class={`acc__item ${i === 0 ? 'is-open' : ''}`} role="listitem">
                   <button class="acc__head" type="button" aria-expanded={i === 0 ? 'true' : 'false'}>
                     <span>{bn ? c.bn : c.en}</span><i aria-hidden="true"></i>
                   </button>
                   <div class="acc__body"><div>
                     <p>{bn ? c.blurb_bn : c.blurb}</p>
-                    <a href={`/collections/${k}`}>{bn ? 'দেখুন' : 'Shop'} {Icon.arrow}</a>
+                    <a href={`/collections/${c.slug}`}>{bn ? 'দেখুন' : 'Shop'} {Icon.arrow}</a>
                   </div></div>
                 </div>
               ))}
@@ -90,19 +83,30 @@ export function Home({ env, lang, newest, catImages }: { env: Env; lang: Lang; n
         </div>
       </section>
 
-      <section class="sec">
-        <div class="sec__head">
-          <h2>{t(lang, 'shopByCategory')}</h2>
-        </div>
-        <div class="cats">
-          {Object.entries(CATEGORIES).map(([k, c]) => (
-            <a class="cat" href={`/collections/${k}`}>
-              <img src={catImages[k] || CAT_IMG[k]} alt="" loading="lazy" width="600" height="750" />
-              <span class="cat__name">{bn ? c.bn : c.en}</span>
-            </a>
-          ))}
-        </div>
-      </section>
+
+      {cats.length > 0 && (
+        <section class="catstrip" aria-labelledby="catstrip-h">
+          <div class="catstrip__in">
+            <h2 id="catstrip-h" class="catstrip__h">{t(lang, 'shopByCategory')}</h2>
+            <ul class="catstrip__list" style={`--n:${cats.length + 1}`}>
+              {cats.map((c) => (
+                <li>
+                  <a class="catstrip__item" href={`/collections/${c.slug}`}>
+                    <span class="catstrip__img"><img src={c.cover} alt="" loading="lazy" decoding="async" width="240" height="240" /></span>
+                    <span class="catstrip__name">{bn ? c.bn : c.en}</span>
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a class="catstrip__item" href="/collections/new">
+                  <span class="catstrip__img catstrip__img--new">{bn ? 'নতুন' : 'New'}</span>
+                  <span class="catstrip__name">{t(lang, 'newIn')}</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section class="sec">
         <div class="sec__head">

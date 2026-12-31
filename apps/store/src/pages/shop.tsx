@@ -1,23 +1,31 @@
 import { raw } from 'hono/html';
-import { CATEGORIES, Env, Image, Product, imgUrl, inr, waLink } from '../lib';
+import { Env, Image, NavCat, Product, imgUrl, inr, waLink } from '../lib';
 import { Lang, t } from '../i18n';
 import { Icon, ProductCard, Trust } from '../layout';
 
-export function Collection({ lang, slug, products, sort }: { lang: Lang; slug: string; products: Product[]; sort: string }) {
+type CatRow = { slug: string; name: string; name_bn: string | null; blurb: string | null; blurb_bn: string | null } | null;
+
+export function Collection({ lang, slug, cat, nav, current, products }: { lang: Lang; slug: string; cat: CatRow; nav?: NavCat; current: string; products: Product[] }) {
   const bn = lang === 'bn';
-  const c = CATEGORIES[slug];
-  const title = slug === 'new' ? t(lang, 'newIn') : bn ? c.bn : c.en;
-  const blurb = slug === 'new' ? (bn ? 'আমাদের কারখানা থেকে সদ্য আসা গয়না।' : 'Fresh from our workshop bench.') : bn ? c.blurb_bn : c.blurb;
+  const title = slug === 'new' ? t(lang, 'newIn') : bn ? cat!.name_bn || cat!.name : cat!.name;
+  const blurb = slug === 'new' ? (bn ? 'আমাদের কারখানা থেকে সদ্য আসা গয়না।' : 'Fresh from our workshop bench.') : (bn ? cat!.blurb_bn || cat!.blurb : cat!.blurb) || '';
+  const u = new URL(current);
+  const here = u.pathname + u.search;
+  const chips = nav ? [...nav.styles, ...nav.curations.slice(1)] : [];
+  const active = here !== u.pathname ? chips.find((l) => l.href === here) : undefined;
   return (
     <section class="sec sec--page">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span aria-current="page">{title}</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span>{active ? <><a href={u.pathname}>{title}</a><span>/</span><span aria-current="page">{bn ? active.bn : active.en}</span></> : <span aria-current="page">{title}</span>}</nav>
       <header class="page-head">
-        <h1>{title}</h1>
-        <p>{blurb}</p>
+        <h1>{title}{active ? <small class="page-head__sub"> · {bn ? active.bn : active.en}</small> : null}</h1>
+        {blurb && <p>{blurb}</p>}
       </header>
-      <div class="toolbar">
-        <span>{products.length} {t(lang, 'pieces')}</span>
-      </div>
+      {chips.length > 1 && (
+        <div class="chiprow" role="list" aria-label={bn ? 'ধরন' : 'Styles'}>
+          {chips.map((l) => <a role="listitem" href={l.href} class={l.href === here ? 'is-on' : ''} aria-current={l.href === here ? 'page' : undefined}>{bn ? l.bn : l.en}</a>)}
+        </div>
+      )}
+      <div class="toolbar"><span>{products.length} {t(lang, 'pieces')}</span></div>
       {products.length ? (
         <div class="grid">{products.map((p, i) => <ProductCard p={p} lang={lang} eager={i < 4} />)}</div>
       ) : (
@@ -27,11 +35,11 @@ export function Collection({ lang, slug, products, sort }: { lang: Lang; slug: s
   );
 }
 
-export function ProductPage({ env, lang, p, related }: { env: Env; lang: Lang; p: Product & { images: Image[] }; related: Product[] }) {
+export function ProductPage({ env, lang, p, related, cat: row }: { env: Env; lang: Lang; p: Product & { images: Image[] }; related: Product[]; cat: CatRow }) {
   const bn = lang === 'bn';
   const name = bn && p.name_bn ? p.name_bn : p.name;
   const desc = bn && p.description_bn ? p.description_bn : p.description;
-  const cat = CATEGORIES[p.category];
+  const cat = row ? { en: row.name, bn: row.name_bn || row.name } : null;
   const url = env.SITE_URL.replace(/\/$/, '') + '/p/' + p.slug;
   const spec = [p.weight_g ? `${p.weight_g} g` : '', p.purity || ''].filter(Boolean).join(', ');
   const waText = bn ? `নমস্কার, আমি এটি সম্পর্কে জানতে চাই: ${p.name}${spec ? ` (${spec})` : ''}\nআমার পিনকোড: \n${url}` : `Hello Manikanchan, I am interested in: ${p.name}${spec ? ` (${spec})` : ''}\nMy pincode: \n${url}`;

@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { Context } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { secureHeaders } from 'hono/secure-headers';
-import { CATS, LoginPage, Page, STATUS_LABEL, date, img, inr } from './ui';
+import { LoginPage, Page, STATUS_LABEL, catName, date, getCats, img, inr } from './ui';
 import { acceptLlamaLicence, tagImage } from './ai';
 
 type Env = {
@@ -186,7 +186,7 @@ app.post('/api/upload', async (c) => {
 
   const s = await settings(c.env.DB);
   const aiBytes = new Uint8Array(await (thumb && typeof thumb !== 'string' ? thumb : file).arrayBuffer());
-  const draft = await tagImage(c.env.AI, aiBytes, s.ai_model || 'auto');
+  const draft = await tagImage(c.env.AI, aiBytes, s.ai_model || 'auto', await getCats(c.env.DB));
   const id = uid('p_');
   const slug = `${slugify(draft.name)}-${id.slice(-5)}`;
   await c.env.DB.batch([
@@ -207,7 +207,7 @@ app.get('/products', async (c) => {
   if (status) { sql += ' AND p.status = ?'; args.push(status); }
   if (q) { sql += ' AND (p.name LIKE ? OR p.tags LIKE ?)'; args.push(`%${q}%`, `%${q}%`); }
   sql += ' ORDER BY p.status = \'draft\' DESC, p.updated_at DESC LIMIT 300';
-  const { results } = await c.env.DB.prepare(sql).bind(...args).all<any>();
+  const [{ results }, cats] = await Promise.all([c.env.DB.prepare(sql).bind(...args).all<any>(), getCats(c.env.DB)]);
   return c.html(
     <Page title="Products" path="/products">
       <div class="bar">
@@ -225,7 +225,7 @@ app.get('/products', async (c) => {
         {results.map((p) => (
           <a class="row row--img" href={`/products/${p.id}`}>
             <img src={img(p.image)} alt="" loading="lazy" width="56" height="56" />
-            <span><b>{p.name}</b><small>{CATS[p.category] || p.category} · stock {p.stock}</small></span>
+            <span><b>{p.name}</b><small>{catName(cats, p.category)} · stock {p.stock}</small></span>
             <span class="right"><b>{p.price ? inr(p.price) : '—'}</b><em class={`st st--${p.status}`}>{p.status}</em></span>
           </a>
         ))}
@@ -240,6 +240,7 @@ app.get('/products/:id', async (c) => {
   if (!p) return c.notFound();
   const { results: images } = await c.env.DB.prepare('SELECT id, key FROM product_images WHERE product_id = ? ORDER BY sort, id').bind(p.id).all<any>();
   const s = await settings(c.env.DB);
+  const cats = await getCats(c.env.DB);
   const storeLink = `${c.env.STORE_URL.replace(/\/$/, '')}/p/${p.slug}`;
   const flash = c.req.query('saved') ? (p.status === 'live' ? 'Saved. It is live on the store.' : 'Saved as draft.') : undefined;
   return c.html(
@@ -265,7 +266,7 @@ app.get('/products/:id', async (c) => {
         <label>Name (English)<input name="name" value={p.name} required maxlength={80} /></label>
         <label>Name (Bengali, optional)<input name="name_bn" value={p.name_bn || ''} maxlength={80} lang="bn" /></label>
         <div class="grid2">
-          <label>Category<select name="category">{Object.entries(CATS).map(([k, v]) => <option value={k} selected={k === p.category}>{v}</option>)}</select></label>
+          <label>Category <a class="small" href="/categories">manage</a><select name="category">{cats.map((ct) => <option value={ct.slug} selected={ct.slug === p.category}>{ct.name}</option>)}<option value="other" selected={p.category === 'other' || !cats.some((ct) => ct.slug === p.category)}>Other (not shown in the menu)</option></select></label>
           <label>Purity<select name="purity">{['925', '999', '92.5 + lacquer', 'Silver plated'].map((v) => <option selected={v === p.purity}>{v}</option>)}</select></label>
         </div>
         <div class="grid3">
@@ -312,7 +313,7 @@ app.post('/products/:id', async (c) => {
     const obj = im && !im.key.startsWith('/') ? await c.env.MEDIA.get(im.key, 'arrayBuffer') : null;
     if (obj) {
       const s = await settings(c.env.DB);
-      const d = await tagImage(c.env.AI, new Uint8Array(obj), s.ai_model || 'auto');
+      const d = await tagImage(c.env.AI, new Uint8Array(obj), s.ai_model || 'auto', await getCats(c.env.DB));
       if (d.model !== 'none') {
         await c.env.DB.prepare('UPDATE products SET name = ?, category = ?, tags = ?, description = ?, ai_json = ?, updated_at = unixepoch() WHERE id = ?')
           .bind(d.name, d.category, d.tags.join(','), d.description, JSON.stringify(d), id).run();
@@ -322,6 +323,7 @@ app.post('/products/:id', async (c) => {
   }
 
   const price = rupeesToPaise(f.price);
+  const cats = await getCats(c.env.DB);
   const mrp = f.mrp ? rupeesToPaise(f.mrp) : null;
   const name = String(f.name || p.name).trim().slice(0, 80);
   let status = p.status;
@@ -333,7 +335,7 @@ app.post('/products/:id', async (c) => {
   await c.env.DB.prepare(`UPDATE products SET slug = ?, name = ?, name_bn = ?, category = ?, purity = ?, weight_g = ?, price = ?, mrp = ?, stock = ?, featured = ?, tags = ?,
       description = ?, description_bn = ?, status = ?, published_at = CASE WHEN ? = 'live' AND published_at IS NULL THEN unixepoch() ELSE published_at END, updated_at = unixepoch()
       WHERE id = ?`).bind(
-    slug, name, String(f.name_bn || '').trim() || null, CATS[String(f.category)] ? String(f.category) : 'other', String(f.purity || '925'),
+    slug, name, String(f.name_bn || '').trim() || null, cats.some((ct) => ct.slug === String(f.category)) ? String(f.category) : 'other', String(f.purity || '925'),
     f.weight_g ? Number(f.weight_g) : null, price, mrp && mrp > price ? mrp : null, Math.max(0, Math.floor(Number(f.stock) || 0)), f.featured ? 1 : 0, tags,
     String(f.description || '').slice(0, 1500), String(f.description_bn || '').slice(0, 1500) || null, status, status, id,
   ).run();
@@ -370,6 +372,101 @@ app.post('/products/:id/delete', async (c) => {
 });
 
 /* ---------- orders ---------- */
+/* ---------- Categories: a category shows in the store menu and home strip once it has a live product ---------- */
+app.get('/categories', async (c) => {
+  const [cats, counts] = await Promise.all([
+    getCats(c.env.DB),
+    c.env.DB.prepare(`SELECT category, SUM(status = 'live') AS live, SUM(status = 'draft') AS draft FROM products GROUP BY category`).all<{ category: string; live: number; draft: number }>(),
+  ]);
+  const n = (slug: string) => counts.results.find((r) => r.category === slug) || { live: 0, draft: 0 };
+  const other = n('other');
+  return c.html(
+    <Page title="Categories" path="/categories" flash={c.req.query('saved') ? 'Saved. The store menu updates within a minute.' : c.req.query('err') || undefined}>
+      <div class="bar"><h1>Categories</h1></div>
+      <p class="muted">A category appears in the store's top menu, its drop-down and the home-page category strip as soon as it has at least one <b>live</b> product. Lower order numbers come first.</p>
+      <div class="list">
+        {cats.map((ct) => (
+          <a class="row row--img" href={`/categories/${ct.slug}`}>
+            <img src={img(ct.image)} alt="" loading="lazy" width="56" height="56" />
+            <span><b>{ct.name}</b><small>/collections/{ct.slug} · order {ct.sort}</small></span>
+            <span class="right"><b>{n(ct.slug).live} live</b><em class={`st st--${n(ct.slug).live ? 'live' : 'draft'}`}>{n(ct.slug).live ? 'in menu' : 'hidden'}</em></span>
+          </a>
+        ))}
+        {other.live + other.draft > 0 && <a class="row" href="/products?q="><span><b>Other (hidden)</b><small>{other.live} live and {other.draft} draft products without a menu category; open them and pick a category</small></span></a>}
+      </div>
+      <h2>Add a category</h2>
+      <CatForm />
+    </Page>,
+  );
+});
+
+function CatForm({ ct }: { ct?: { slug: string; name: string; name_bn: string | null; blurb: string | null; blurb_bn: string | null; sort: number } }) {
+  return (
+    <form method="post" action={ct ? `/categories/${ct.slug}` : '/categories'} class="form">
+      <div class="grid2">
+        <label>Name (English)<input name="name" value={ct?.name || ''} required maxlength={40} placeholder="e.g. Anklets" /></label>
+        <label>Name (Bengali, optional)<input name="name_bn" value={ct?.name_bn || ''} maxlength={40} lang="bn" placeholder="e.g. নূপুর" /></label>
+      </div>
+      <label>One-line description (optional)<input name="blurb" value={ct?.blurb || ''} maxlength={140} placeholder="Shown on the category page" /></label>
+      <label>Description in Bengali (optional)<input name="blurb_bn" value={ct?.blurb_bn || ''} maxlength={140} lang="bn" /></label>
+      <div class="grid2">
+        <label>Menu order<input name="sort" type="number" min="0" max="999" value={ct?.sort ?? 100} /></label>
+        <label>Web address<input value={ct ? `/collections/${ct.slug}` : 'made from the name'} disabled /></label>
+      </div>
+      <button class="btn">{ct ? 'Save category' : 'Add category'}</button>
+    </form>
+  );
+}
+
+const catFields = (f: Record<string, unknown>) => ({
+  name: String(f.name || '').trim().slice(0, 40),
+  name_bn: String(f.name_bn || '').trim().slice(0, 40) || null,
+  blurb: String(f.blurb || '').trim().slice(0, 140) || null,
+  blurb_bn: String(f.blurb_bn || '').trim().slice(0, 140) || null,
+  sort: Math.max(0, Math.min(999, Math.floor(Number(f.sort) || 100))),
+});
+
+app.post('/categories', async (c) => {
+  const v = catFields(await c.req.parseBody());
+  const slug = slugify(v.name).slice(0, 40);
+  if (!v.name || ['new', 'other', 'all'].includes(slug)) return c.redirect('/categories?err=' + encodeURIComponent('Choose a different name.'));
+  const exists = await c.env.DB.prepare('SELECT 1 FROM categories WHERE slug = ?').bind(slug).first();
+  if (exists) return c.redirect('/categories?err=' + encodeURIComponent('A category with that name already exists.'));
+  await c.env.DB.prepare('INSERT INTO categories (slug, name, name_bn, blurb, blurb_bn, sort) VALUES (?, ?, ?, ?, ?, ?)').bind(slug, v.name, v.name_bn, v.blurb, v.blurb_bn, v.sort).run();
+  return c.redirect('/categories?saved=1');
+});
+
+app.get('/categories/:slug', async (c) => {
+  const ct = await c.env.DB.prepare('SELECT * FROM categories WHERE slug = ?').bind(c.req.param('slug')).first<any>();
+  if (!ct) return c.notFound();
+  const n = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM products WHERE category = ?').bind(ct.slug).first<{ n: number }>();
+  return c.html(
+    <Page title={ct.name} path="/categories">
+      <p><a href="/categories">← Categories</a></p>
+      <h1>{ct.name}</h1>
+      <CatForm ct={ct} />
+      <p class="muted">Cover photo: the newest featured product in this category is used automatically (tick “Featured” on a product to choose it).</p>
+      {n?.n ? <p class="muted">{n.n} product(s) use this category. Move them to another category before deleting it.</p>
+        : <form method="post" action={`/categories/${ct.slug}/delete`} data-confirm={`Delete the category “${ct.name}”?`}><button class="btn btn--ghost danger">Delete category</button></form>}
+    </Page>,
+  );
+});
+
+app.post('/categories/:slug', async (c) => {
+  const v = catFields(await c.req.parseBody());
+  if (!v.name) return c.redirect(`/categories/${c.req.param('slug')}`);
+  await c.env.DB.prepare('UPDATE categories SET name = ?, name_bn = ?, blurb = ?, blurb_bn = ?, sort = ? WHERE slug = ?').bind(v.name, v.name_bn, v.blurb, v.blurb_bn, v.sort, c.req.param('slug')).run();
+  return c.redirect('/categories?saved=1');
+});
+
+app.post('/categories/:slug/delete', async (c) => {
+  const slug = c.req.param('slug');
+  const n = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM products WHERE category = ?').bind(slug).first<{ n: number }>();
+  if (n?.n) return c.redirect('/categories?err=' + encodeURIComponent('Move its products to another category first.'));
+  await c.env.DB.prepare('DELETE FROM categories WHERE slug = ?').bind(slug).run();
+  return c.redirect('/categories?saved=1');
+});
+
 app.get('/orders', async (c) => {
   const status = c.req.query('status') || '';
   const { results } = status && STATUS_LABEL[status]

@@ -41,7 +41,7 @@
     const p = progress();
     setStep(stepAt(p));
     const r = story.getBoundingClientRect();
-    hdr && hdr.classList.toggle('is-solid', r.bottom <= (hdr.offsetHeight || 64));
+    hdr && hdr.classList.toggle('is-solid', r.bottom <= innerHeight + 1);
     body.classList.toggle('past-story', r.bottom <= innerHeight * 0.6);
   }
   addEventListener('scroll', onScroll, { passive: true });
