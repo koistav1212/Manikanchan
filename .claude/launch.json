@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "store", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "-w", "apps/store"], "port": 8787 },
+    { "name": "admin", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "-w", "apps/admin"], "port": 8788 }
+  ]
+}

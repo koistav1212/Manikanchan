@@ -1,0 +1,14 @@
+{
+  "name": "store",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --persist-to ../../.wrangler/state",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply manikanchan-db --local --persist-to ../../.wrangler/state",
+    "db:seed:local": "wrangler d1 execute manikanchan-db --local --persist-to ../../.wrangler/state --file ../../packages/db/seed.sql",
+    "db:migrate": "wrangler d1 migrations apply manikanchan-db --remote",
+    "db:seed": "wrangler d1 execute manikanchan-db --remote --file ../../packages/db/seed.sql",
+    "typecheck": "tsc --noEmit"
+  }
+}

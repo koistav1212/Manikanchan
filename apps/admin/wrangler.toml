@@ -1,0 +1,34 @@
+name = "manikanchan-admin"
+main = "src/index.tsx"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# Same database and photo store as the storefront
+[[d1_databases]]
+binding = "DB"
+database_name = "manikanchan-db"
+database_id = "4c1c2ef3-a476-46f5-8f80-c34dc997c38b"
+
+# Product photos live in Workers KV (free, no card). Same namespace in store and admin.
+[[kv_namespaces]]
+binding = "MEDIA"
+id = "ccaa4f14351c4b97b0ee2c2bc64c6003"
+
+# Workers AI (image tagging). Free daily allowance covers a few hundred photos a day.
+[ai]
+binding = "AI"
+
+[vars]
+STORE_URL = "https://manikanchan-store.koustavsarkarapd.workers.dev"      # your live storefront URL
+WHATSAPP_NUMBER = "919474719668"
+WHATSAPP_TEMPLATE = "order_update"       # approved template name in WhatsApp Manager (optional)
+WHATSAPP_TEMPLATE_LANG = "en"
+
+# Secrets (npx wrangler secret put NAME, or .dev.vars locally):
+#   ADMIN_PASSWORD   – long passphrase for the panel
+#   SESSION_SECRET   – random 32+ chars (openssl rand -hex 32)
+#   WHATSAPP_TOKEN, WHATSAPP_PHONE_ID – WhatsApp Cloud API (optional)

@@ -1,0 +1,55 @@
+-- Sample catalogue built from the shop's own photos.
+-- PRICES AND WEIGHTS ARE PLACEHOLDERS: correct them in the admin panel before running ads.
+DELETE FROM product_images WHERE product_id LIKE 'seed_%';
+DELETE FROM products WHERE id LIKE 'seed_%';
+
+INSERT INTO products (id, slug, name, name_bn, category, description, description_bn, price, mrp, weight_g, purity, stock, tags, status, featured, published_at) VALUES
+('seed_p1','silver-work-pola-phool-chain','Silver-Work Pola — Phool Chain','রুপোর কাজ পলা — ফুলের চেন','pola',
+ 'Classic red pola with a hand-set silver flower chain running around the centre. A pair, made in our Alipurduar workshop.',
+ 'লাল পলার মাঝখানে হাতে বসানো রুপোর ফুলের চেন। জোড়া, আমাদের আলিপুরদুয়ারের কারখানায় তৈরি।',
+ 165000, 189000, 6.5, '925', 12, 'pola,shankha-pola,bridal,everyday,floral', 'live', 1, unixepoch()-86400*1),
+('seed_p2','silver-work-pola-lata','Silver-Work Pola — Lata Scroll','রুপোর কাজ পলা — লতা নকশা','pola',
+ 'Scrolling vine (lata) motif in polished silver on deep red pola. Light enough to wear every day. Sold as a pair.',
+ 'গাঢ় লাল পলায় ঝকঝকে রুপোর লতা নকশা। রোজ পরার মতো হালকা। জোড়ায় বিক্রি।',
+ 175000, NULL, 7.0, '925', 10, 'pola,everyday,lata,scroll', 'live', 1, unixepoch()-86400*2),
+('seed_p3','silver-work-pola-hriday','Silver-Work Pola — Hriday Hearts','রুপোর কাজ পলা — হৃদয় নকশা','pola',
+ 'A chain of tiny silver hearts set into red pola. A favourite gift for Jamai Shashti and anniversaries. Pair.',
+ 'লাল পলায় ছোট ছোট রুপোর হৃদয়ের চেন। জামাইষষ্ঠী আর বিবাহবার্ষিকীর প্রিয় উপহার। জোড়া।',
+ 145000, NULL, 5.5, '925', 15, 'pola,gift,hearts,anniversary', 'live', 1, unixepoch()-86400*3),
+('seed_p4','double-row-silver-pola','Double-Row Silver Pola','জোড়া সারি রুপোর পলা','pola',
+ 'Two rows of silver scroll work on a broad red pola for a fuller, festive look. Pair.',
+ 'চওড়া লাল পলায় দুই সারি রুপোর কাজ, উৎসবের জন্য ভরাট লুক। জোড়া।',
+ 245000, 279000, 11.0, '925', 6, 'pola,festive,bridal,broad', 'live', 0, unixepoch()-86400*4),
+('seed_i1','silver-lakshmi-ganesh','Silver Lakshmi–Ganesh on Lotus Base','রুপোর লক্ষ্মী-গণেশ','idols',
+ 'Lakshmi and Ganesh seated on lotus thrones on a stepped silver base. Available in three sizes; message us for weight and price of each size.',
+ 'ধাপ কাটা রুপোর বেদিতে পদ্মাসনে লক্ষ্মী ও গণেশ। তিনটি মাপে পাওয়া যায়; প্রতিটি মাপের ওজন ও দামের জন্য মেসেজ করুন।',
+ 650000, NULL, 60, '925', 5, 'idols,diwali,dhanteras,griha-probesh,gift', 'live', 1, unixepoch()-86400*5),
+('seed_i2','silver-shiva-puja-set','Silver Shiva Puja Set','রুপোর শিব পুজো সেট','puja',
+ 'Complete Shiva set: shivling with naag, trishul, Nandi, bel leaves, tortoise, flowers and paduka. Made to order for Shivratri and Shraavan.',
+ 'সম্পূর্ণ শিব সেট: নাগসহ শিবলিঙ্গ, ত্রিশূল, নন্দী, বেলপাতা, কচ্ছপ, ফুল ও পাদুকা। শিবরাত্রি ও শ্রাবণের জন্য অর্ডারে তৈরি।',
+ 1850000, NULL, 210, '925', 2, 'puja,shiva,shivratri,set', 'live', 0, unixepoch()-86400*6),
+('seed_i3','silver-puja-kalash-set','Silver Kalash & Puja Utensil Set','রুপোর ঘট ও পুজোর বাসন সেট','puja',
+ 'Engraved silver kalash, spired containers, Lakshmi idols and a holy-water spoon. Ideal for weddings and Lakshmi Puja.',
+ 'নকশা করা রুপোর ঘট, চূড়াওয়ালা পাত্র, লক্ষ্মী মূর্তি ও কোষাকুষি চামচ। বিয়ে ও লক্ষ্মীপুজোর জন্য আদর্শ।',
+ 1250000, NULL, 150, '925', 3, 'puja,lakshmi-puja,wedding,tattva', 'live', 0, unixepoch()-86400*7),
+('seed_b1','silver-gem-chain-bracelet','Silver Chain Bracelet with Coloured Stones','রুপোর পাথর বসানো ব্রেসলেট','bracelets',
+ 'Fine 925 silver chain bracelet with emerald-green and amethyst-tone stones in floral and geometric settings.',
+ 'সবুজ ও বেগুনি পাথর বসানো সূক্ষ্ম ৯২৫ রুপোর চেন ব্রেসলেট।',
+ 320000, 360000, 8.0, '925', 8, 'bracelets,gift,daily-wear,stones', 'live', 0, unixepoch()-86400*8),
+('seed_b2','silver-amethyst-halo-bracelet','Silver Amethyst Halo Bracelet','রুপোর অ্যামেথিস্ট ব্রেসলেট','bracelets',
+ 'Three oval amethyst-tone stones in halo settings between pavé silver bars.',
+ 'পাভে রুপোর বারের মাঝে হ্যালো সেটিংয়ে তিনটি ডিম্বাকার বেগুনি পাথর।',
+ 420000, NULL, 12.0, '925', 4, 'bracelets,party,stones,gift', 'live', 0, unixepoch()-86400*9);
+
+INSERT INTO product_images (product_id, key, alt, sort) VALUES
+('seed_p1','/img/seed/pola-12.jpg','Pair of red pola with silver flower chain',0),
+('seed_p1','/img/seed/pola-7.jpg','Stack of silver-work pola',1),
+('seed_p2','/img/seed/pola-8.jpg','Red pola with silver scroll work',0),
+('seed_p2','/img/seed/pola-11.jpg','Silver lata scroll pola close-up',1),
+('seed_p3','/img/seed/pola-10.jpg','Red pola with silver heart chain',0),
+('seed_p4','/img/seed/pola-9.jpg','Double row silver pola',0),
+('seed_i1','/img/seed/puja-2.jpg','Silver Lakshmi and Ganesh idols in three sizes',0),
+('seed_i2','/img/seed/puja-3.jpg','Silver Shiva puja set',0),
+('seed_i3','/img/seed/puja-4.jpg','Silver kalash and puja utensils',0),
+('seed_b1','/img/seed/bracelet-13.jpg','Silver chain bracelets with coloured stones',0),
+('seed_b2','/img/seed/bracelet-14.jpg','Silver bracelet with amethyst halo stones',0);
