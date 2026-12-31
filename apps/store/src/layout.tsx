@@ -1,6 +1,6 @@
 import type { Child } from 'hono/jsx';
 import { raw } from 'hono/html';
-import { CATEGORIES, Env, Product, imgUrl, inr, isNew, waLink } from './lib';
+import { CATEGORIES, Env, Product, imgUrl, isNew, waLink } from './lib';
 import { Lang, t } from './i18n';
 
 export const Icon = {
@@ -78,6 +78,7 @@ export function Layout(p: LayoutProps) {
 
 function Header({ env, lang, page }: { env: Env; lang: Lang; page?: string }) {
   return (
+    <>
     <header class={`hdr ${page === 'home' ? 'hdr--home' : ''}`}>
       <div class="hdr__in">
         <button class="hdr__menu icon-btn" type="button" aria-label={t(lang, 'menu')} aria-expanded="false" aria-controls="drawer">{Icon.menu}</button>
@@ -95,9 +96,10 @@ function Header({ env, lang, page }: { env: Env; lang: Lang; page?: string }) {
           <a class="hdr__link hide-sm" href="/collections/new">{t(lang, 'newIn')}</a>
           <a class="hdr__link hide-sm" href="/visit">{t(lang, 'visit')}</a>
           <a class="hdr__lang" href={`/lang/${lang === 'bn' ? 'en' : 'bn'}`} hreflang={lang === 'bn' ? 'en' : 'bn'} rel="nofollow">{t(lang, 'language')}</a>
-          <a class="hdr__cart icon-btn" href="/cart" aria-label={t(lang, 'cart')}>{Icon.bag}<b class="cart-count" aria-live="polite">0</b></a>
+          <a class="hdr__cart icon-btn" href={waLink(env, 'Hello Manikanchan!')} target="_blank" rel="noopener" data-track="Contact" aria-label={t(lang, 'chatWhatsApp')}>{Icon.whatsapp}</a>
         </div>
       </div>
+    </header>
       <div class="drawer" id="drawer" hidden>
         <div class="drawer__panel" role="dialog" aria-modal="true" aria-label={t(lang, 'menu')}>
           <button class="icon-btn drawer__close" type="button" aria-label={t(lang, 'close')}>{Icon.close}</button>
@@ -110,7 +112,7 @@ function Header({ env, lang, page }: { env: Env; lang: Lang; page?: string }) {
           <a class="btn btn--wa" href={waLink(env, 'Hello Manikanchan!')} target="_blank" rel="noopener" data-track="Contact">{Icon.whatsapp} {t(lang, 'chatWhatsApp')}</a>
         </div>
       </div>
-    </header>
+    </>
   );
 }
 
@@ -138,10 +140,8 @@ function Footer({ env, lang }: { env: Env; lang: Lang }) {
         <div>
           <h3>{lang === 'bn' ? 'সাহায্য' : 'Help'}</h3>
           <ul>
-            <li><a href="/policies/shipping">{lang === 'bn' ? 'ডেলিভারি' : 'Shipping'}</a></li>
-            <li><a href="/policies/returns">{lang === 'bn' ? 'রিটার্ন ও এক্সচেঞ্জ' : 'Returns & exchange'}</a></li>
-            <li><a href="/policies/privacy">{lang === 'bn' ? 'গোপনীয়তা' : 'Privacy'}</a></li>
-            <li><a href="/policies/terms">{lang === 'bn' ? 'শর্তাবলি' : 'Terms'}</a></li>
+            <li><a href="/policies/delivery">{lang === 'bn' ? 'ডেলিভারি ও অর্ডার' : 'Delivery & ordering'}</a></li>
+            <li><a href={waLink(env, 'Hello Manikanchan!')} target="_blank" rel="noopener" data-track="Contact">{t(lang, 'chatWhatsApp')}</a></li>
           </ul>
         </div>
         <div>
@@ -151,7 +151,7 @@ function Footer({ env, lang }: { env: Env; lang: Lang }) {
           <p><a href={env.STORE_MAPS_URL} target="_blank" rel="noopener">{t(lang, 'directions')} →</a></p>
         </div>
       </div>
-      <p class="ftr__base">© {new Date().getFullYear()} Manikanchan Manufacturing Jewellers · GST invoice with every order</p>
+      <p class="ftr__base">© {new Date().getFullYear()} Manikanchan Manufacturing Jewellers · Alipurduar, West Bengal</p>
     </footer>
   );
 }
@@ -166,9 +166,8 @@ export function ProductCard({ p, lang, eager }: { p: Product; lang: Lang; eager?
           {isNew(p) && <span class="badge">{t(lang, 'new')}</span>}
         </div>
         <h3 class="card__name">{name}</h3>
-        <p class="card__price">{inr(p.price)}{p.mrp && p.mrp > p.price ? <s>{inr(p.mrp)}</s> : null}</p>
+        <p class="card__meta">{[p.weight_g ? `${p.weight_g} g` : '', p.purity || ''].filter(Boolean).join(' · ')}</p>
       </a>
-      <button class="card__add" type="button" data-add={JSON.stringify({ id: p.id, slug: p.slug, name: p.name, price: p.price, image: imgUrl(p.image) })} aria-label={`${t(lang, 'addToCart')}: ${name}`}>{Icon.bag}</button>
     </article>
   );
 }

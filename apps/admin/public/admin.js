@@ -16,12 +16,12 @@
     try { await navigator.clipboard.writeText(b.dataset.copy); const t = b.textContent; b.textContent = 'Copied ✓'; setTimeout(() => (b.textContent = t), 1500); } catch { prompt('Copy this:', b.dataset.copy); }
   });
 
-  // Suggest price: (silver rate + making) × weight × 1.03 GST, rounded up to the nearest ₹10
+  // Suggest price: (silver rate + making) × weight, rounded up to the nearest ₹10
   const suggest = $('#suggest');
   suggest?.addEventListener('click', () => {
     const w = parseFloat($('#weight').value);
     if (!w) { $('#weight').focus(); return; }
-    const price = (parseFloat(suggest.dataset.rate) + parseFloat(suggest.dataset.making)) * w * 1.03;
+    const price = (parseFloat(suggest.dataset.rate) + parseFloat(suggest.dataset.making)) * w;
     $('#price').value = Math.ceil(price / 10) * 10;
   });
 

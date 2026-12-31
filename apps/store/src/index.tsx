@@ -65,7 +65,7 @@ app.get('/collections/:slug', async (c) => {
   const slug = c.req.param('slug');
   if (slug !== 'new' && !CATEGORIES[slug]) return c.notFound();
   const lang = c.get('lang');
-  const sort = ['new', 'price_asc', 'price_desc'].includes(c.req.query('sort') || '') ? c.req.query('sort')! : 'new';
+  const sort = 'new';
   const products = await listProducts(c.env.DB, { category: slug, sort, limit: slug === 'new' ? 24 : 120 });
   const title = slug === 'new' ? 'New arrivals' : CATEGORIES[slug].en;
   return c.html(
@@ -89,27 +89,15 @@ app.get('/p/:slug', async (c) => {
       jsonLd={{
         '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: p.id, description: p.description,
         image: p.images.map((i) => abs(c.env, imgUrl(i.key))), brand: { '@type': 'Brand', name: 'Manikanchan' }, material: 'Silver',
-        offers: { '@type': 'Offer', priceCurrency: 'INR', price: (p.price / 100).toFixed(2), availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: abs(c.env, `/p/${p.slug}`) },
       }}>
       <ProductPage env={c.env} lang={lang} p={p} related={related} />
     </Layout>,
   );
 });
 
-app.get('/cart', (c) => c.html(
-  <Layout env={c.env} lang={c.get('lang')} path="/cart" page="cart" title="Your cart — Manikanchan" noindex>
-    <CartPage env={c.env} lang={c.get('lang')} />
-  </Layout>,
-));
+app.get('/cart', (c) => c.redirect('/', 301));
 
-app.get('/checkout', async (c) => {
-  const settings = await getSettings(c.env.DB);
-  return c.html(
-    <Layout env={c.env} lang={c.get('lang')} path="/checkout" page="checkout" title="Checkout — Manikanchan" noindex>
-      <CheckoutPage env={{ ...c.env, RAZORPAY_KEY_ID: c.env.RAZORPAY_KEY_SECRET ? c.env.RAZORPAY_KEY_ID : '' }} lang={c.get('lang')} settings={settings} />
-    </Layout>,
-  );
-});
+app.get('/checkout', (c) => c.redirect('/', 301));
 
 app.get('/order/:number', async (c) => {
   const o = await c.env.DB.prepare('SELECT * FROM orders WHERE number = ?').bind(c.req.param('number')).first<any>();
@@ -130,6 +118,7 @@ app.get('/visit', (c) => c.html(
 
 app.get('/policies/:slug', (c) => {
   const slug = c.req.param('slug');
+  if (slug !== 'delivery' && ['shipping', 'returns', 'privacy', 'terms'].includes(slug)) return c.redirect('/policies/delivery', 301);
   if (!policyExists(slug)) return c.notFound();
   return c.html(
     <Layout env={c.env} lang={c.get('lang')} path={`/policies/${slug}`} page="policy" title={`${policyTitle(slug)} — Manikanchan`}>

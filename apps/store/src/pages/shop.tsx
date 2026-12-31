@@ -8,7 +8,6 @@ export function Collection({ lang, slug, products, sort }: { lang: Lang; slug: s
   const c = CATEGORIES[slug];
   const title = slug === 'new' ? t(lang, 'newIn') : bn ? c.bn : c.en;
   const blurb = slug === 'new' ? (bn ? 'আমাদের কারখানা থেকে সদ্য আসা গয়না।' : 'Fresh from our workshop bench.') : bn ? c.blurb_bn : c.blurb;
-  const opt = (v: string, label: string) => <a href={`?sort=${v}`} class={sort === v ? 'is-on' : ''} rel="nofollow">{label}</a>;
   return (
     <section class="sec sec--page">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span aria-current="page">{title}</span></nav>
@@ -18,9 +17,6 @@ export function Collection({ lang, slug, products, sort }: { lang: Lang; slug: s
       </header>
       <div class="toolbar">
         <span>{products.length} {t(lang, 'pieces')}</span>
-        <div class="sort" aria-label={t(lang, 'sortBy')}>
-          {opt('new', t(lang, 'newest'))}{opt('price_asc', t(lang, 'priceLow'))}{opt('price_desc', t(lang, 'priceHigh'))}
-        </div>
       </div>
       {products.length ? (
         <div class="grid">{products.map((p, i) => <ProductCard p={p} lang={lang} eager={i < 4} />)}</div>
@@ -37,8 +33,9 @@ export function ProductPage({ env, lang, p, related }: { env: Env; lang: Lang; p
   const desc = bn && p.description_bn ? p.description_bn : p.description;
   const cat = CATEGORIES[p.category];
   const url = env.SITE_URL.replace(/\/$/, '') + '/p/' + p.slug;
-  const cartItem = JSON.stringify({ id: p.id, slug: p.slug, name: p.name, price: p.price, image: imgUrl(p.images[0]?.key) });
-  const waText = bn ? `নমস্কার, আমি এটি সম্পর্কে জানতে চাই: ${p.name} (${inr(p.price)})\n${url}` : `Hello Manikanchan, I am interested in: ${p.name} (${inr(p.price)})\n${url}`;
+  const spec = [p.weight_g ? `${p.weight_g} g` : '', p.purity || ''].filter(Boolean).join(', ');
+  const waText = bn ? `নমস্কার, আমি এটি সম্পর্কে জানতে চাই: ${p.name}${spec ? ` (${spec})` : ''}\nআমার পিনকোড: \n${url}` : `Hello Manikanchan, I am interested in: ${p.name}${spec ? ` (${spec})` : ''}\nMy pincode: \n${url}`;
+  const wa = waLink(env, waText);
   const stockLine = p.stock > 0 ? t(lang, 'inStock') : t(lang, 'outOfStock');
   const images = p.images.length ? p.images : [{ key: '', alt: name }];
   return (
@@ -54,25 +51,21 @@ export function ProductPage({ env, lang, p, related }: { env: Env; lang: Lang; p
         <div class="pdp__info">
           <p class="eyebrow">{cat ? (bn ? cat.bn : cat.en) : ''}</p>
           <h1>{name}</h1>
-          <p class="pdp__price">{inr(p.price)}{p.mrp && p.mrp > p.price ? <><s>{inr(p.mrp)}</s><span class="save">{Math.round((1 - p.price / p.mrp) * 100)}% off</span></> : null}</p>
-          <p class="muted">{t(lang, 'inclGst')}</p>
           <ul class="chips">
             {p.weight_g ? <li>{t(lang, 'weight')}: <b>{p.weight_g} g</b></li> : null}
             {p.purity ? <li>{t(lang, 'purity')}: <b>{p.purity}</b></li> : null}
           </ul>
           <p class={`stock ${p.stock > 0 ? 'stock--in' : 'stock--out'}`}>{stockLine}</p>
           <div class="pdp__actions">
-            {p.stock > 0 ? <>
-              <button type="button" class="btn btn--primary btn--block" data-buy={cartItem}>{t(lang, 'buyNow')}</button>
-              <button type="button" class="btn btn--outline btn--block" data-add={cartItem}>{Icon.bag} {t(lang, 'addToCart')}</button>
-            </> : null}
-            <a class="btn btn--wa btn--block" href={waLink(env, waText)} target="_blank" rel="noopener" data-track="Contact">{Icon.whatsapp} {t(lang, 'askWhatsApp')}</a>
+            <a class="btn btn--wa btn--block" href={wa} target="_blank" rel="noopener" data-track="Contact">{Icon.whatsapp} {t(lang, 'enquire')}</a>
+            <a class="btn btn--outline btn--block" href={`tel:+${env.WHATSAPP_NUMBER}`}>{t(lang, 'callUs')}</a>
+            <p class="muted small">{bn ? 'পশ্চিমবঙ্গে ডেলিভারি। পিনকোড জানালে কুরিয়ার চার্জ জানিয়ে দেব; ডেলিভারি নিশ্চিত হলে টাকা দেবেন।' : 'We deliver within West Bengal. Send your pincode and we will tell you the courier charge; pay once delivery is confirmed.'}</p>
           </div>
           <Trust lang={lang} />
           <div class="details">
             <details open><summary>{t(lang, 'details')}</summary><p>{desc}</p></details>
             <details><summary>{t(lang, 'care')}</summary><p>{bn ? 'ব্যবহারের পর নরম কাপড়ে মুছে জিপ ব্যাগে রাখুন। সুগন্ধি ও জল থেকে দূরে রাখুন। রুপো কালো হলে দোকানে এনে বিনামূল্যে পালিশ করিয়ে নিন।' : 'Wipe with a soft cloth after wearing and store in a zip pouch. Keep away from perfume and water. Bring it to the shop any time for a free polish.'}</p></details>
-            <details><summary>{t(lang, 'delivery')}</summary><p>{bn ? 'বিমাকৃত কুরিয়ারে পাঠানো হয়। উত্তরবঙ্গে ২–৪ দিন, কলকাতায় ৩–৫ দিন। ৭ দিনের মধ্যে এক্সচেঞ্জ।' : 'Shipped insured. 2–4 days in North Bengal, 3–5 days to Kolkata and most of India. Exchange within 7 days.'} <a href="/policies/shipping">{bn ? 'বিস্তারিত' : 'Details'}</a></p></details>
+            <details><summary>{t(lang, 'delivery')}</summary><p>{bn ? 'শুধু পশ্চিমবঙ্গে, সাধারণ কুরিয়ারে। পিনকোড অনুযায়ী কুরিয়ার চার্জ লাগবে। ডেলিভারি নিশ্চিত হওয়ার পরে টাকা দিতে পারবেন।' : 'Within West Bengal only, by standard courier. Courier charges apply based on your pincode. Pay after delivery is confirmed.'} <a href="/policies/delivery">{bn ? 'বিস্তারিত' : 'Details'}</a></p></details>
           </div>
         </div>
       </section>
@@ -82,13 +75,11 @@ export function ProductPage({ env, lang, p, related }: { env: Env; lang: Lang; p
           <div class="grid">{related.map((r) => <ProductCard p={r} lang={lang} />)}</div>
         </section>
       )}
-      {p.stock > 0 && (
-        <div class="buybar">
-          <div><b>{inr(p.price)}</b><span>{name}</span></div>
-          <button type="button" class="btn btn--primary" data-buy={cartItem}>{t(lang, 'buyNow')}</button>
-        </div>
-      )}
-      {raw(`<script>window.MK_VIEW=${JSON.stringify({ id: p.id, value: p.price / 100 })}</script>`)}
+      <div class="buybar">
+        <div><b>{spec || (bn ? cat?.bn : cat?.en)}</b><span>{name}</span></div>
+        <a class="btn btn--wa" href={wa} target="_blank" rel="noopener" data-track="Contact">{Icon.whatsapp} {bn ? 'জিজ্ঞাসা' : 'Enquire'}</a>
+      </div>
+      {raw(`<script>window.MK_VIEW=${JSON.stringify({ id: p.id })}</script>`)}
     </>
   );
 }

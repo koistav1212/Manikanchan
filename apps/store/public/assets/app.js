@@ -91,6 +91,7 @@
     if (!drawer) return;
     drawer.hidden = !open;
     menuBtn?.setAttribute('aria-expanded', String(open));
+    document.documentElement.classList.toggle('no-scroll', open);
     document.documentElement.style.overflow = open ? 'hidden' : '';
     if (open) $('.drawer__close', drawer)?.focus(); else menuBtn?.focus();
   };

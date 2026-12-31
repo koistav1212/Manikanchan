@@ -270,12 +270,12 @@ app.get('/products/:id', async (c) => {
         </div>
         <div class="grid3">
           <label>Silver weight (g)<input name="weight_g" type="number" step="0.01" min="0" inputmode="decimal" value={p.weight_g ?? ''} id="weight" /></label>
-          <label>Price ₹ (incl. GST)<input name="price" type="number" step="1" min="0" inputmode="numeric" value={p.price ? p.price / 100 : ''} id="price" required /></label>
+          <label>Price ₹ (optional, never shown on the store)<input name="price" type="number" step="1" min="0" inputmode="numeric" value={p.price ? p.price / 100 : ''} id="price" /></label>
           <label>MRP ₹ (optional)<input name="mrp" type="number" step="1" min="0" inputmode="numeric" value={p.mrp ? p.mrp / 100 : ''} /></label>
         </div>
         <p class="hint">
           <button type="button" class="link" id="suggest" data-rate={s.silver_rate_per_g || '95'} data-making={s.making_per_g || '18'}>Suggest price from weight</button>
-          <span class="muted"> (silver ₹{s.silver_rate_per_g}/g + making ₹{s.making_per_g}/g + 3% GST — change in Settings)</span>
+          <span class="muted"> (silver ₹{s.silver_rate_per_g}/g + making ₹{s.making_per_g}/g, for your own reference — change in Settings)</span>
         </p>
         <div class="grid2">
           <label>Stock<input name="stock" type="number" min="0" step="1" inputmode="numeric" value={p.stock} /></label>
@@ -327,9 +327,6 @@ app.post('/products/:id', async (c) => {
   let status = p.status;
   if (action === 'publish') status = 'live';
   if (action === 'unpublish') status = 'draft';
-  if (status === 'live' && price <= 0) {
-    return c.html(<Page title="Error" path="/products" flash="Add a price before publishing."><p><a href={`/products/${id}`}>← Back</a></p></Page>, 400);
-  }
   // First publish: rebuild the web address from the final name (drafts start with the AI or placeholder name).
   const slug = status === 'live' && !p.published_at ? `${slugify(name)}-${id.slice(-5)}` : p.slug;
   const tags = String(f.tags || '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 15).join(',');

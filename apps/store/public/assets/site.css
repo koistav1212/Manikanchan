@@ -93,6 +93,7 @@ svg.fill { fill: currentColor; stroke: none; }
 /* Drawer */
 .drawer { position: fixed; inset: 0; z-index: 60; background: rgba(20,18,16,.45); }
 .drawer[hidden] { display: none; }
+html.no-scroll, html.no-scroll body { overflow: hidden; }
 .drawer__panel { position: absolute; inset: 0 auto 0 0; width: min(86vw, 360px); background: var(--ivory); padding: 20px 24px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 18px; animation: slideIn .32s var(--ease); overflow-y: auto; }
 .drawer__close { align-self: flex-end; }
 .drawer__mark { width: 96px; align-self: center; }
@@ -125,6 +126,7 @@ svg.fill { fill: currentColor; stroke: none; }
 .badge { position: absolute; top: 10px; left: 10px; background: var(--ivory); color: var(--sindoor); font: 600 11px/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase; padding: 6px 8px; border-radius: 2px; }
 .card__name { font: 500 19px/1.25 var(--font-display); margin: 12px 0 4px; padding-right: 8px; }
 .lang-bn .card__name { font-size: 17px; }
+.card__meta { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .06em; color: var(--gold-deep); text-transform: uppercase; }
 .card__price { font-weight: 600; font-size: 15px; margin: 0; display: flex; gap: 8px; align-items: baseline; }
 .card__price s, .pdp__price s { color: var(--muted); font-weight: 400; font-size: .85em; }
 .card__add { position: absolute; right: 8px; top: calc(100cqw - 52px); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 0; background: var(--ivory); box-shadow: 0 2px 10px rgba(0,0,0,.12); transition: background .2s, color .2s; }

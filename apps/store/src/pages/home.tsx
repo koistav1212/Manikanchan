@@ -52,12 +52,12 @@ export function Home({ env, lang, newest, catImages }: { env: Env; lang: Lang; n
           </div>
 
           <div class="step step--2" data-step="2" aria-hidden="true">
-            <p class="eyebrow">02 — {bn ? 'কারিগরের দাম' : 'Maker’s price'}</p>
+            <p class="eyebrow">02 — {bn ? 'আমাদের কারখানা' : 'Our workshop'}</p>
             <h2 class="step__title">{bn ? <>মাঝে কেউ নেই।<br />শুধু রুপো আর কাজ।</> : <>No middlemen.<br />Just silver and skill.</>}</h2>
             <ul class="facts">
               <li><b>925</b><span>{bn ? 'পরীক্ষিত স্টার্লিং রুপো' : 'Tested sterling silver'}</span></li>
               <li><b>g</b><span>{bn ? 'প্রতিটি পণ্যে ওজন লেখা' : 'Weight shown on every piece'}</span></li>
-              <li><b>GST</b><span>{bn ? 'প্রতিটি অর্ডারে পাকা বিল' : 'Proper invoice with every order'}</span></li>
+              <li><b>WB</b><span>{bn ? 'পশ্চিমবঙ্গে ডেলিভারি' : 'Delivery across West Bengal'}</span></li>
             </ul>
             <a class="btn btn--primary" href="/collections/new">{t(lang, 'newIn')} {Icon.arrow}</a>
           </div>
