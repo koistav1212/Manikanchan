@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=
+META_CAPI_TOKEN=
+RESEND_API_KEY=

@@ -1,0 +1,4 @@
+ADMIN_PASSWORD=change-me-local-only
+SESSION_SECRET=local-dev-secret-change-in-production-0123456789
+WHATSAPP_TOKEN=
+WHATSAPP_PHONE_ID=

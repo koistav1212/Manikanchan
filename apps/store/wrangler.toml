@@ -1,0 +1,38 @@
+name = "manikanchan-store"
+main = "src/index.tsx"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Static files (CSS, JS, logos, bundled photos). Anything not found here falls through to the Worker.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "manikanchan-db"
+database_id = "4c1c2ef3-a476-46f5-8f80-c34dc997c38b"
+migrations_dir = "../../packages/db/migrations"
+
+# Product photos live in Workers KV (free, no card). Same namespace in store and admin.
+[[kv_namespaces]]
+binding = "MEDIA"
+id = "ccaa4f14351c4b97b0ee2c2bc64c6003"
+
+[vars]
+SITE_URL = "https://manikanchan-store.koustavsarkarapd.workers.dev"           # change to https://your-domain.in after deploy
+BRAND = "Manikanchan"
+WHATSAPP_NUMBER = "919474719668"             # business WhatsApp, country code first, no +
+INSTAGRAM_URL = ""                           # e.g. https://instagram.com/manikanchan.jewellers
+FACEBOOK_URL = ""
+STORE_ADDRESS = "Newtown, Alipurduar, West Bengal 736121"
+STORE_HOURS = "10:00 am – 9:00 pm, all days"   # confirm your real hours
+STORE_MAPS_URL = "https://maps.google.com/?q=Manikanchan+Manufacturing+Jewellers+Newtown+Alipurduar"
+META_PIXEL_ID = ""                           # Meta Events Manager → Data sources → Pixel ID
+META_GRAPH_VERSION = "v23.0"
+OWNER_EMAIL = ""                             # new-order alerts go here
+FROM_EMAIL = ""                              # sender verified in Resend, e.g. orders@your-domain.in
+RAZORPAY_KEY_ID = ""                         # rzp_test_... first, rzp_live_... after activation
+
+# Secrets (set with `npx wrangler secret put NAME`, or in .dev.vars locally):
+#   RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, META_CAPI_TOKEN, RESEND_API_KEY

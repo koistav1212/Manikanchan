@@ -1,0 +1,23 @@
+{
+  "name": "manikanchan",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev:store": "npm run dev -w apps/store",
+    "dev:admin": "npm run dev -w apps/admin",
+    "db:migrate:local": "npm run db:migrate:local -w apps/store",
+    "db:seed:local": "npm run db:seed:local -w apps/store",
+    "db:migrate": "npm run db:migrate -w apps/store",
+    "db:seed": "npm run db:seed -w apps/store",
+    "deploy": "npm run deploy -w apps/store && npm run deploy -w apps/admin",
+    "typecheck": "npm run typecheck -w apps/store && npm run typecheck -w apps/admin"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "typescript": "^5.6.0",
+    "wrangler": "^3.114.0"
+  },
+  "dependencies": {
+    "hono": "^4.10.0"
+  }
+}
