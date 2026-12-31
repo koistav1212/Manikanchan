@@ -128,6 +128,8 @@ app.get('/policies/:slug', (c) => {
 });
 
 /* Feeds: point Meta Commerce Manager (Data sources → Data feed → scheduled, hourly) and Google Merchant Center here. */
+// Paused while the site runs as a price-free catalogue. Set FEEDS_ENABLED = "1" in wrangler.toml (and enter real prices) to turn them on.
+app.use('/feeds/*', async (c, next) => (c.env.FEEDS_ENABLED === '1' ? next() : c.text('Catalogue feeds are paused.', 404)));
 app.get('/feeds/meta.csv', async (c) => new Response(await metaFeed(c.env), { headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'public, max-age=900' } }));
 app.get('/feeds/google.xml', async (c) => new Response(await googleFeed(c.env), { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=900' } }));
 

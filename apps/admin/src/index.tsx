@@ -241,7 +241,7 @@ app.get('/products/:id', async (c) => {
   const { results: images } = await c.env.DB.prepare('SELECT id, key FROM product_images WHERE product_id = ? ORDER BY sort, id').bind(p.id).all<any>();
   const s = await settings(c.env.DB);
   const storeLink = `${c.env.STORE_URL.replace(/\/$/, '')}/p/${p.slug}`;
-  const flash = c.req.query('saved') ? (p.status === 'live' ? 'Saved. It is live on the store and will reach the Meta catalogue at the next feed fetch.' : 'Saved as draft.') : undefined;
+  const flash = c.req.query('saved') ? (p.status === 'live' ? 'Saved. It is live on the store.' : 'Saved as draft.') : undefined;
   return c.html(
     <Page title={p.name} path="/products" flash={flash}>
       <div class="bar">
@@ -544,6 +544,7 @@ app.get('/settings', async (c) => {
       </form>
       <div class="card">
         <h2>Catalogue feeds for ads</h2>
+        <p class="muted"><b>Paused for now.</b> Meta and Google need a price for every product, so these addresses return "paused" until you enter real prices and set <code>FEEDS_ENABLED = "1"</code> in the store's wrangler.toml.</p>
         <p>Add these as <b>scheduled data feeds (hourly)</b> so every product you publish appears in your Meta catalogue (Instagram Shop, Advantage+ catalogue ads) and Google Merchant Center automatically.</p>
         <p><b>Meta Commerce Manager:</b><br /><code>{store}/feeds/meta.csv</code> <button class="link" data-copy={`${store}/feeds/meta.csv`}>Copy</button></p>
         <p><b>Google Merchant Center:</b><br /><code>{store}/feeds/google.xml</code> <button class="link" data-copy={`${store}/feeds/google.xml`}>Copy</button></p>

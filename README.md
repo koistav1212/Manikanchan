@@ -82,6 +82,8 @@ AI tagging needs `npx wrangler login`, even locally. Without it, scans still upl
 
 ### Meta (Instagram / Facebook ads)
 1. Events Manager → create a Pixel. Put the ID in `META_PIXEL_ID`. Then Settings → Conversions API → generate an access token and save it as `META_CAPI_TOKEN`. Purchase events are sent from both the browser and the server and deduplicated by `event_id`.
+> **Feeds are paused** (`FEEDS_ENABLED = "0"` in `apps/store/wrangler.toml`) while the site is a price-free catalogue. Enter real prices in admin, set it to `"1"`, and redeploy the store before adding the feeds below.
+
 2. Commerce Manager → Catalogue → Data sources → **Data feed → Scheduled → hourly** → `https://YOUR-DOMAIN/feeds/meta.csv`. Every product you publish in the admin appears in the catalogue within an hour.
 3. Connect the catalogue to the Pixel, then create **Advantage+ catalogue ads**. Use `custom_label_2 = new` for a "New arrivals" product set and `custom_label_0` for each category.
 4. Ad links: add `?utm_source=instagram&utm_campaign=…`. The source is saved on each order and customer, so the admin shows which campaign sold.

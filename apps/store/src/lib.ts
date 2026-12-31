@@ -1,4 +1,5 @@
 export type Env = {
+  FEEDS_ENABLED?: string;
   DB: D1Database;
   MEDIA: KVNamespace;
   ASSETS: Fetcher;
