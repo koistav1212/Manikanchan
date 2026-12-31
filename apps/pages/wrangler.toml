@@ -1,0 +1,10 @@
+# manikanchan.pages.dev — a short public address for the store.
+# This Pages project holds no site of its own: every request is handed to the
+# manikanchan-store Worker over a service binding (no extra network hop, same URL kept).
+name = "manikanchan"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-09-01"
+
+[[services]]
+binding = "STORE"
+service = "manikanchan-store"

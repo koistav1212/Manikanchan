@@ -13,6 +13,15 @@ type App = { Bindings: Env; Variables: { lang: Lang; nav: NavCat[] } };
 const app = new Hono<App>();
 
 app.use('*', secureHeaders({ crossOriginEmbedderPolicy: false, crossOriginResourcePolicy: false, xFrameOptions: 'SAMEORIGIN' }));
+// Visitors who open the old workers.dev address are sent to the main address (SITE_URL).
+app.use('*', async (c, next) => {
+  const url = new URL(c.req.url);
+  const main = new URL(c.env.SITE_URL);
+  if (c.req.method === 'GET' && url.hostname.endsWith('.workers.dev') && url.hostname !== main.hostname) {
+    return c.redirect(main.origin + url.pathname + url.search, 301);
+  }
+  await next();
+});
 app.use('*', async (c, next) => {
   c.set('lang', getCookie(c, 'lang') === 'bn' ? 'bn' : 'en');
   // Menu categories come from the database, so a newly published category shows up without a deploy.

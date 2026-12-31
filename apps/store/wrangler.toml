@@ -21,7 +21,7 @@ id = "ccaa4f14351c4b97b0ee2c2bc64c6003"
 
 [vars]
 FEEDS_ENABLED = "0"                           # Meta/Google catalogue feeds: "1" = on (needs real prices in admin), "0" = paused
-SITE_URL = "https://manikanchan-store.koustavsarkarapd.workers.dev"           # change to https://your-domain.in after deploy
+SITE_URL = "https://manikanchan.pages.dev"           # change to https://your-domain.in after deploy
 BRAND = "Manikanchan"
 WHATSAPP_NUMBER = "919474719668"             # business WhatsApp, country code first, no +
 INSTAGRAM_URL = ""                           # e.g. https://instagram.com/manikanchan.jewellers

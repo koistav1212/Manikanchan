@@ -23,7 +23,7 @@ id = "ccaa4f14351c4b97b0ee2c2bc64c6003"
 binding = "AI"
 
 [vars]
-STORE_URL = "https://manikanchan-store.koustavsarkarapd.workers.dev"      # your live storefront URL
+STORE_URL = "https://manikanchan.pages.dev"      # your live storefront URL
 WHATSAPP_NUMBER = "919474719668"
 WHATSAPP_TEMPLATE = "order_update"       # approved template name in WhatsApp Manager (optional)
 WHATSAPP_TEMPLATE_LANG = "en"

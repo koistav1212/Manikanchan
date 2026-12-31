@@ -1,6 +1,6 @@
 # Manikanchan — storefront + admin (Phase 1)
 
-**Live:** store https://manikanchan-store.koustavsarkarapd.workers.dev · admin https://manikanchan-admin.koustavsarkarapd.workers.dev
+**Live:** store https://manikanchan.pages.dev (a Pages pass-through in `apps/pages` to the `manikanchan-store` Worker; the old workers.dev address redirects here) · admin https://manikanchan-admin.koustavsarkarapd.workers.dev
 
 Two Cloudflare Workers sharing one D1 database and one Workers KV namespace for photos. Everything runs on Cloudflare's free tier at your traffic level (1k–10k visits/month).
 

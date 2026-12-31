@@ -9,7 +9,7 @@
     "db:seed:local": "npm run db:seed:local -w apps/store",
     "db:migrate": "npm run db:migrate -w apps/store",
     "db:seed": "npm run db:seed -w apps/store",
-    "deploy": "npm run deploy -w apps/store && npm run deploy -w apps/admin",
+    "deploy": "npm run deploy -w apps/store && npm run deploy -w apps/admin && npm run deploy -w apps/pages",
     "typecheck": "npm run typecheck -w apps/store && npm run typecheck -w apps/admin"
   },
   "devDependencies": {
