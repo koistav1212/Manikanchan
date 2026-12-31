@@ -50,7 +50,7 @@ app.get('/', async (c) => {
   const lang = c.get('lang');
   const newest = await listProducts(c.env.DB, { limit: 8 });
   return c.html(
-    <Layout nav={c.get('nav')} env={c.env} lang={lang} path="/" page="home" scripts={['/assets/home.js?v=2']}
+    <Layout nav={c.get('nav')} env={c.env} lang={lang} path="/" page="home" scripts={['/assets/home.js?v=3']}
       title="Manikanchan — Handcrafted Silver-Work Pola & Puja Silver | Alipurduar"
       jsonLd={{ '@context': 'https://schema.org', '@type': 'JewelryStore', name: 'Manikanchan Manufacturing Jewellers', url: abs(c.env, '/'), logo: abs(c.env, '/brand/logo-dark.jpg'), image: abs(c.env, '/img/seed/shop-front.jpg'), telephone: '+' + c.env.WHATSAPP_NUMBER, address: { '@type': 'PostalAddress', streetAddress: 'Newtown', addressLocality: 'Alipurduar', addressRegion: 'West Bengal', postalCode: '736121', addressCountry: 'IN' } }}>
       <Home env={c.env} lang={lang} newest={newest} cats={c.get('nav')} />

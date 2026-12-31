@@ -1,0 +1,2 @@
+# Reference images that must not be served from the live store
+img/seed/category/

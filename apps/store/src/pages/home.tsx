@@ -85,25 +85,25 @@ export function Home({ env, lang, newest, cats }: { env: Env; lang: Lang; newest
 
 
       {cats.length > 0 && (
-        <section class="catstrip" aria-labelledby="catstrip-h">
-          <div class="catstrip__in">
-            <h2 id="catstrip-h" class="catstrip__h">{t(lang, 'shopByCategory')}</h2>
-            <ul class="catstrip__list" style={`--n:${cats.length + 1}`}>
+        <section class="sbc" aria-labelledby="sbc-h">
+          <div class="sbc__wrap">
+            <p class="sbc__script">{bn ? 'চিরন্তন ঐতিহ্য' : 'Timeless Traditions'}</p>
+            <h2 id="sbc-h" class="sbc__h">{t(lang, 'shopByCategory')}</h2>
+            <ul class="sbc__list" data-sbc-list>
               {cats.map((c) => (
                 <li>
-                  <a class="catstrip__item" href={`/collections/${c.slug}`}>
-                    <span class="catstrip__img"><img src={c.cover} alt="" loading="lazy" decoding="async" width="240" height="240" /></span>
-                    <span class="catstrip__name">{bn ? c.bn : c.en}</span>
+                  <a class="sbc__card" href={`/collections/${c.slug}`}>
+                    <span class="sbc__media"><img src={c.cover} alt={bn ? c.bn : c.en} loading="lazy" decoding="async" width="500" height="500" /></span>
+                    <span class="sbc__label">{bn ? c.bn : c.en}<span class="sbc__arrow" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6h9M7 2.5L10.5 6 7 9.5" /></svg></span></span>
                   </a>
                 </li>
               ))}
-              <li>
-                <a class="catstrip__item" href="/collections/new">
-                  <span class="catstrip__img catstrip__img--new">{bn ? 'নতুন' : 'New'}</span>
-                  <span class="catstrip__name">{t(lang, 'newIn')}</span>
-                </a>
-              </li>
             </ul>
+            <div class="sbc__nav" data-sbc-nav hidden>
+              <button type="button" class="sbc__btn" data-sbc-prev aria-label={bn ? 'আগের বিভাগ' : 'Previous categories'}><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 1.5L3 6l4.5 4.5" /></svg></button>
+              <button type="button" class="sbc__btn" data-sbc-next aria-label={bn ? 'পরের বিভাগ' : 'Next categories'}><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 1.5L9 6l-4.5 4.5" /></svg></button>
+            </div>
+            <div class="sbc__dots" data-sbc-dots aria-hidden="true"></div>
           </div>
         </section>
       )}

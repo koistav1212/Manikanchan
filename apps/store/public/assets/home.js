@@ -368,3 +368,31 @@
     return { goTo, setNight };
   }
 })();
+
+/* Shop-by-category carousel: arrows page by visible cards, dots follow scroll. */
+(() => {
+  const list = document.querySelector('[data-sbc-list]');
+  if (!list) return;
+  const nav = document.querySelector('[data-sbc-nav]');
+  const prev = document.querySelector('[data-sbc-prev]');
+  const next = document.querySelector('[data-sbc-next]');
+  const dotsEl = document.querySelector('[data-sbc-dots]');
+  const cards = [...list.children];
+  const step = () => (cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : list.clientWidth);
+  const perView = () => Math.max(1, Math.round(list.clientWidth / step()));
+  const dots = cards.map(() => dotsEl.appendChild(document.createElement('span')));
+  const update = () => {
+    const max = list.scrollWidth - list.clientWidth - 2;
+    nav.hidden = max <= 0;
+    prev.disabled = list.scrollLeft <= 2;
+    next.disabled = list.scrollLeft >= max;
+    const i = Math.min(cards.length - 1, Math.round(list.scrollLeft / step()));
+    dots.forEach((d, j) => d.classList.toggle('is-on', j === i));
+    dotsEl.style.display = max <= 0 ? 'none' : '';
+  };
+  prev.addEventListener('click', () => list.scrollBy({ left: -step() * perView() }));
+  next.addEventListener('click', () => list.scrollBy({ left: step() * perView() }));
+  list.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  addEventListener('resize', update);
+  update();
+})();
